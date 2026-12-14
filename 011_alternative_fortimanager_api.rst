@@ -1744,7 +1744,7 @@ details.
 REST API
 --------
 
-Yes you can use REST API!
+Yes you can use REST API! (#0872278)
 
 .. note::
 
@@ -1756,8 +1756,6 @@ Yes you can use REST API!
    form used in this section. Starting with 7.2.14, 7.4.14, 7.6.10 and 8.0.4 (#1335638),
    this path honors the ``admin-lockout-threshold``/``admin-lockout-duration``
    settings and emits login-failure events.
-
-Caught in #0872278.
 
 Most |fmg_api| requests have a REST counterpart.
 
