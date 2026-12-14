@@ -1746,6 +1746,17 @@ REST API
 
 Yes you can use REST API!
 
+.. note::
+
+   When the URL request carries a non-empty path (for
+   instance ``/jsonrpc/sys/status``), then the HTTP handler enters REST mode.
+   In this mode, and if no valid session cookie is present, the handler
+   attempts HTTP-Basic authentication instead of the JSON-RPC login flow.
+   This is what enables the ``curl -u user:password https://<fmg_ip>/jsonrpc/...``
+   form used in this section. Starting with 7.2.14, 7.4.14, 7.6.10 and 8.0.4 (#1335638),
+   this path honors the ``admin-lockout-threshold``/``admin-lockout-duration``
+   settings and emits login-failure events.
+
 Caught in #0872278.
 
 Most |fmg_api| requests have a REST counterpart.
