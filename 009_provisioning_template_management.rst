@@ -3766,6 +3766,207 @@ When in Central FortiAP Management mode, we can use this trick where we delete w
 
 
 
+Floor Map
++++++++++
+
+How to add a new Location?
+___________________________
+
+The following example shows how to add a new Floor Map Location named
+``location_001`` in the ``demo`` ADOM:
+
+.. tab-set::
+
+   .. tab-item:: REQUEST
+
+      .. code-block:: json
+
+         {
+           "id": 3,
+           "method": "set",
+           "params": [
+             {
+               "data": [
+                 {
+                   "name": "location_001",
+                   "type": "folder"
+                 }
+               ],
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ],
+           "session": "{{session}}"
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "cid": 8,
+           "id": 3,
+           "result": [
+             {
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ]
+         }
+
+How to add a building?
+_______________________
+
+The following example shows how to add a building named
+``building_name_001`` with the address ``building_address_001`` inside the
+Location ``location_001`` in the ``demo`` ADOM:
+
+.. note::
+
+   If the parent Location does not exist, it gets created too.
+
+.. tab-set::
+
+   .. tab-item:: REQUEST
+
+      .. code-block:: json
+
+         {
+           "id": 3,
+           "method": "set",
+           "params": [
+             {
+               "data": [
+                 {
+                   "name": "location_001",
+                   "subobj": [
+                     {
+                       "fapmap setting": {
+                         "address": "building_address_001"
+                       },
+                       "name": "building_name_001",
+                       "type": "folder"
+                     }
+                   ],
+                   "type": "folder"
+                 }
+               ],
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ],
+           "session": "{{session}}"
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "cid": 32,
+           "id": 3,
+           "result": [
+             {
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ]
+         }
+
+How to add a floor map entry?
+______________________________
+
+The following example shows how to add a floor map entry named
+``1_floormap`` on floor ``1`` of the building ``building_name_001`` inside
+the Location ``location_001`` in the ``demo`` ADOM:
+
+.. note::
+
+   This creates the floor map entry only; it does not upload the floor map
+   image yet.
+
+.. note::
+
+   If the parent objects (Location, building) do not exist, they will be
+   created too.
+
+.. tab-set::
+
+   .. tab-item:: REQUEST
+
+      .. code-block:: json
+
+         {
+           "id": 3,
+           "method": "set",
+           "params": [
+             {
+               "data": [
+                 {
+                   "name": "location_001",
+                   "subobj": [
+                     {
+                       "fapmap setting": {
+                         "address": "building_address_001"
+                       },
+                       "name": "building_name_001",
+                       "subobj": [
+                         {
+                           "fapmap setting": {
+                             "contact-admin": "admin@building_name_001.example.com",
+                             "contact-phone": "+1-555-123-4567",
+                             "description": "Floor 1 of building_name_001",
+                             "index": 1,
+                             "map-path": "location_001::building_name_001::1_floormap"
+                           },
+                           "name": "1_floormap",
+                           "type": "fapmap"
+                         }
+                       ],
+                       "type": "folder"
+                     }
+                   ],
+                   "type": "folder"
+                 }
+               ],
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ],
+           "session": "{{session}}"
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "cid": 76,
+           "id": 3,
+           "result": [
+             {
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/pm/fapmap/adom/demo"
+             }
+           ]
+         }
+
+How to import the floor plan image?
+___________________________________
+
+The floor map entry must exist prior to uploading its floor plan image (see
+:ref:`How to add a floor map entry?`).
+
+Importing a floor plan image is a FortiManager GUI API operation; see
+:ref:`How to import a floor plan image?` in the Alternative FortiManager APIs
+chapter for the full example (curl request and response).
+
 FortiSwitch Management
 ----------------------
 

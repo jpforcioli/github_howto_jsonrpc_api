@@ -20,7 +20,7 @@ an *endpoint* for an operation that is available in the FortiManager GUI.
 
    - In any case, please consult your Fortinet technical contact to verify if
      there are any supported alternative methods
-   
+
 How to Login?
 +++++++++++++
 
@@ -32,13 +32,12 @@ Use the following request to retrieve and save the session cookies:
 
       .. code-block:: text
 
-         POST https://10.210.34.143/cgi-bin/module/flatui_auth
-         content-type: application/json
-         Content-Length: 118
-         
+         POST https://<fmg_ip>/cgi-bin/module/flatui_auth
+         Content-Type: application/json
+
          {
-           "url": "/gui/userauth",
            "method": "login",
+           "url": "/gui/userauth",
            "params": {
              "secretkey": "fortinet",
              "logintype": 0,
@@ -47,16 +46,16 @@ Use the following request to retrieve and save the session cookies:
          }
 
       .. note::
-       
-         - ``username`` and ``secretkey`` refer to a declared FortiManager 
-           administrator and the corresponding password.
-         - The ``content-type`` header is mandatory.
 
-   .. tab-item:: RESPONSE:
+         - ``username`` and ``secretkey`` refer to a declared FortiManager
+           administrator and the corresponding password.
+         - The ``Content-Type`` header is mandatory.
+
+   .. tab-item:: RESPONSE
 
       .. code-block:: text
 
-         200 
+         200 OK
          Date: Fri, 30 Aug 2024 06:31:33 GMT
          Cache-Control: no-store,no-cache,must-revalidate
          Expires: -1
@@ -73,8 +72,8 @@ Use the following request to retrieve and save the session cookies:
          Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; script-src 'self';
          Transfer-Encoding: chunked
          Content-Type: application/json
-         
-          {
+
+         {
            "result": [
              {
                "data": null,
@@ -91,26 +90,28 @@ Use the following request to retrieve and save the session cookies:
 A corresponding ``curl`` command could be:
 
 .. tab-set::
-   
+
    .. tab-item:: REQUEST
 
       .. code-block:: shell
 
-         curl -k -s -c cookie.jar -H "Content-Type: application/json" \
-           https://10.210.34.143/cgi-bin/module/flatui_auth -d @login.json
+         curl -k -s -c cookie.jar \
+           -H "Content-Type: application/json" \
+           https://${fmg_ip}/cgi-bin/module/flatui_auth \
+           -d @login.json
 
       .. note::
 
-         - It is important to save the returned cookies in the ``cookies.jar``
+         - It is important to save the returned cookies in the ``cookie.jar``
            file. They will have to be re-used in subsequent calls.
 
          - ``login.json`` file is with the following content:
 
            .. code-block:: json
-           
+
              {
-               "url": "/gui/userauth",
                "method": "login",
+               "url": "/gui/userauth",
                "params": {
                  "secretkey": "fortinet",
                  "logintype": 0,
@@ -120,24 +121,27 @@ A corresponding ``curl`` command could be:
 
 .. warning::
 
-   Remember to reuse the cookies returned during the login operation for **all 
+   Remember to reuse the cookies returned during the login operation for **all
    subsequent requests**.
 
-   You must also set the ``Xsrf-Token`` header using the value from the 
+   You must also set the ``Xsrf-Token`` header using the value from the
    ``HTTP_CSRF_TOKEN`` captured during login.
 
-   The ``Xsrf-Token`` header is required for all ``POST`` requests, such as the 
+   The ``Xsrf-Token`` header is required for all ``POST`` requests, such as the
    *Logout* operation.
 
-   While it is not required for ``GET`` requests, including the ``Xsrf-Token`` 
+   While it is not required for ``GET`` requests, including the ``Xsrf-Token``
    header in them is harmless and may be considered good practice.
 
-   Based on the response above, the ``Xsrf-Token`` header should be set as 
-   follows:
+   Based on the response above, the ``Xsrf-Token`` header should be set using
+   the value of the ``HTTP_CSRF_TOKEN`` cookie as follows:
 
    .. code-block:: text
 
       Xsrf-Token: 5XZchgLl1faoaKobfowPdMfTLsqTRVo
+
+   In the following examples, this value is shown as ``<csrf_token>`` (or
+   ``${csrf_token}`` in shell commands).
 
 How to Logout?
 ++++++++++++++
@@ -150,29 +154,25 @@ Use the following request to logout from your FortiManager:
 
       .. code-block:: text
 
-         POST https://10.210.34.143/p/logout-api/
-         content-type: application/json
-         Xsrf-Token: tvWjDHOjchGBkOxr2mGHTaNm/28Tp1g
+         POST https://<fmg_ip>/p/logout-api/
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
          X-Csrf-Token: ezhD6yzSJYqaHGd48GA956ly9eV88v7sGT3kXjiI8lzDbj57RgvrHzjOgGxozxEm6kXmraRXrTTUMT5ox+CeyA==
-         Referer: https://10.210.34.143
-         Cookie: CURRENT_SESSION=qYMtxynwUfFGsJ9DxjZ/EksNA32EQ8ZuLfINleCv2aSnhzefG2MrUjs2KJ5eqDbfA30n2dWV5jTtKrOGw9tO/A==; auth_state=; remoteauth=; HTTP_CSRF_TOKEN=tvWjDHOjchGBkOxr2mGHTaNm/28Tp1g; universalconnector_csrftoken=uFZ9kGrZzpWi0ucUmK8swUM3E0jYpVPYzQzaNv9obJQ=; universalconnector_csrftoken_masked=ezhD6yzSJYqaHGd48GA956ly9eV88v7sGT3kXjiI8lzDbj57RgvrHzjOgGxozxEm6kXmraRXrTTUMT5ox%2BCeyA%3D%3D
-         Content-Length: 0
+         Referer: https://<fmg_ip>
 
       .. note::
 
          - Don't forget the trailing slash in the URL!
 
-         - You have include the ``Xsrf-Token`` header as set during the login 
-           operation (see :ref:`How to Login?`). Don't rely on the value from
-           this header; it won't match the one captured in the section
-           :ref:`How to Login?`.
+         - You have include the ``Xsrf-Token`` header as set during the login
+           operation (see :ref:`How to Login?`).
 
          - You need to use the ``Referer`` header; in this case, setting it with
            the HTTPS URL of the FortiManager IP address is sufficient
 
    .. tab-item:: RESPONSE
 
-      .. code-block:: text         
+      .. code-block:: text
 
          200 OK
          Date: Fri, 30 Aug 2024 07:11:54 GMT
@@ -188,7 +188,7 @@ Use the following request to logout from your FortiManager:
          Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; script-src 'self';
          Transfer-Encoding: chunked
          Content-Type: application/json; charset=UTF-8
-         
+
          {
            "result": [
              {
@@ -198,7 +198,7 @@ Use the following request to logout from your FortiManager:
                "data": {}
              }
            ]
-         }        
+         }
 
 How to get the License Information
 ++++++++++++++++++++++++++++++++++
@@ -207,170 +207,173 @@ This is to get most of the information exposed in the *License Information* widg
 
 .. thumbnail:: images/019_flatui_proxy/image_001.png
 
-#. Obtain the URL used by the FortiManager GUI
+To find the URL used by the FortiManager GUI:
 
-   - Open the browser's developer tool
-   - Click the refresh icon as shown below:
+- Open the browser's developer tool
+- Click the refresh icon as shown below:
 
-     .. thumbnail:: images/019_flatui_proxy/image_002.png
+  .. thumbnail:: images/019_flatui_proxy/image_002.png
 
-   - You can see that used URL is:
+The following example shows how to get the license information:
 
-     .. code-block:: text
+.. tab-set::
 
-        GET https://10.210.35.112/cgi-bin/module/flatui/SysDashboard?action=read&type=license
+   .. tab-item:: REQUEST
 
+      .. code-block:: text
 
-#. Use ``curl``/``jq``
+         GET https://<fmg_ip>/cgi-bin/module/flatui/SysDashboard?action=read&type=license
+         Xsrf-Token: <csrf_token>
 
-   - Login to FortiManager (see section :ref:`How to Login?`)
-   - The ``curl``/``jq`` command:
+      An equivalent ``curl`` command:
 
-     .. code-block:: text
+      .. code-block:: shell
 
-        curl -s -k -b cookie-jar.txt -H "XSRF-TOKEN: nDbJ1AXyyeVwW6rOgZVTzHcszM8Fb2u" 'https://10.210.35.112/cgi-bin/module/flatui/SysDashboard?action=read&type=license' | jq
+         curl -s -k -b cookie.jar \
+           -H "Xsrf-Token: ${csrf_token}" \
+           "https://${fmg_ip}/cgi-bin/module/flatui/SysDashboard?action=read&type=license" | jq
 
-     .. note::
+      .. note::
 
-        - A HTTP header named ``XSRF-TOKEN`` has been added using the value from the cookie ``HTTP_CSRF_TOKEN``
+         Login to FortiManager first (see section :ref:`How to Login?`).
 
-   - The ``curl``/``jq`` output:
+   .. tab-item:: RESPONSE
 
-     .. code-block:: json
+      .. code-block:: json
 
-        {
-            "adom_enabled": 1,
-            "faz_status": 1,
-            "is_vm": 1,
-            "is_vm_trial_lic": 0,
-            "valid": 1,
-            "duplicate_license": 0,
-            "has_vmmeter": 1,
-            "fortimeter_lic": "None",
-            "type": 9,
-            "max_num_dev": 100,
-            "current_num_dev": 50,
-            "dev_num_count": {
-              "fap_cnt": {
-                "label": "FortiAPs",
-                "val": 3
-              },
-              "fex_cnt": {
-                "label": "FortiExtenders",
-                "val": 1
-              },
-              "fgt_cnt": {
-                "label": "FortiGates/Logging Devices",
-                "val": 50
-              },
-              "fsw_cnt": {
-                "label": "FortiSwitches",
-                "val": 1
-              }
-            },
-            "enc_type": 3,
-            "max_num_adom": 25,
-            "max_gb_day": "5",
-            "used_gb_day": "0#0.0",
-            "used_gb_day_history": [
-              {
-                "date": "Today",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 08, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 07, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 06, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 05, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 04, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              },
-              {
-                "date": "Aug 03, 2023",
-                "used": "0.00 GB",
-                "is_exceed": 0
-              }
-            ],
-            "max_disk": "1.00 TB",
-            "used_disk": "0#59.24 GB",
-            "max_disk_gb": "1024",
-            "used_disk_gb": "59.240234",
-            "en_com_fgd_svr": 1,
-            "usg": 1,
-            "usg_has_lic": 0,
-            "account_id": "foo@bar.com",
-            "company": "Fortinet",
-            "licenses": {
-              "ENHN": {
-                "css": "ok",
-                "txt": "24x7 Support (Expires 2026-05-25)",
-                "status": "ok"
-              },
-              "AVEN": {
-                "css": "warning-red",
-                "txt": "Expired (Expires 2023-04-29)",
-                "status": "warning-red"
-              },
-              "ADOM": {
-                "css": "ok",
-                "txt": "Web/Online Support (Expires 2026-05-25)",
-                "status": "ok"
-              },
-              "SPRT": {
-                "css": "ok",
-                "txt": "24x7 Support (Expires 2026-05-25)",
-                "status": "ok"
-              },
-              "VMLS": {
-                "css": "ok",
-                "txt": "Web/Online Support (Expires 2026-05-25)",
-                "status": "ok"
-              },
-              "NIDS": {
-                "css": "warning-red",
-                "txt": "Expired (Expires 2023-04-29)",
-                "status": "warning-red"
-              },
-              "FRVS": {
-                "css": "ok",
-                "txt": "Web/Online Support (Expires 2026-05-25)",
-              "status": "ok"
-            },
-            "COMP": {
-              "css": "ok",
-              "txt": "24x7 Support (Expires 2026-05-25)",
-              "status": "ok"
-            },
-            "AVDB": {
-              "css": "warning-red",
-              "txt": "Expired (Expires 2023-04-29)",
-              "status": "warning-red"
-            },
-            "FMWR": {
-              "css": "ok",
-              "txt": "Web/Online Support (Expires 2026-05-25)",
-              "status": "ok"
-            }
-          }
-        }        
+         {
+           "adom_enabled": 1,
+           "faz_status": 1,
+           "is_vm": 1,
+           "is_vm_trial_lic": 0,
+           "valid": 1,
+           "duplicate_license": 0,
+           "has_vmmeter": 1,
+           "fortimeter_lic": "None",
+           "type": 9,
+           "max_num_dev": 100,
+           "current_num_dev": 50,
+           "dev_num_count": {
+             "fap_cnt": {
+               "label": "FortiAPs",
+               "val": 3
+             },
+             "fex_cnt": {
+               "label": "FortiExtenders",
+               "val": 1
+             },
+             "fgt_cnt": {
+               "label": "FortiGates/Logging Devices",
+               "val": 50
+             },
+             "fsw_cnt": {
+               "label": "FortiSwitches",
+               "val": 1
+             }
+           },
+           "enc_type": 3,
+           "max_num_adom": 25,
+           "max_gb_day": "5",
+           "used_gb_day": "0#0.0",
+           "used_gb_day_history": [
+             {
+               "date": "Today",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 08, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 07, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 06, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 05, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 04, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             },
+             {
+               "date": "Aug 03, 2023",
+               "used": "0.00 GB",
+               "is_exceed": 0
+             }
+           ],
+           "max_disk": "1.00 TB",
+           "used_disk": "0#59.24 GB",
+           "max_disk_gb": "1024",
+           "used_disk_gb": "59.240234",
+           "en_com_fgd_svr": 1,
+           "usg": 1,
+           "usg_has_lic": 0,
+           "account_id": "foo@bar.com",
+           "company": "Fortinet",
+           "licenses": {
+             "ENHN": {
+               "css": "ok",
+               "txt": "24x7 Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "AVEN": {
+               "css": "warning-red",
+               "txt": "Expired (Expires 2023-04-29)",
+               "status": "warning-red"
+             },
+             "ADOM": {
+               "css": "ok",
+               "txt": "Web/Online Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "SPRT": {
+               "css": "ok",
+               "txt": "24x7 Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "VMLS": {
+               "css": "ok",
+               "txt": "Web/Online Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "NIDS": {
+               "css": "warning-red",
+               "txt": "Expired (Expires 2023-04-29)",
+               "status": "warning-red"
+             },
+             "FRVS": {
+               "css": "ok",
+               "txt": "Web/Online Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "COMP": {
+               "css": "ok",
+               "txt": "24x7 Support (Expires 2026-05-25)",
+               "status": "ok"
+             },
+             "AVDB": {
+               "css": "warning-red",
+               "txt": "Expired (Expires 2023-04-29)",
+               "status": "warning-red"
+             },
+             "FMWR": {
+               "css": "ok",
+               "txt": "Web/Online Support (Expires 2026-05-25)",
+               "status": "ok"
+             }
+           }
+         }
 
 How to get the FortiManager Event Logs?
 +++++++++++++++++++++++++++++++++++++++
@@ -389,31 +392,33 @@ The following example shows how to return 10K event logs captured on August
 
       .. code-block:: text
 
-         POST https://10.210.35.120:443/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
          {
-             "method": "get",
-             "url": "/gui/sys/event-log",
-             "params": {
-                 "showRaw": 0,
-                 "startIndex": 0,
-                 "results": 10000,
-                 "key": "elog",
-                 "search": "1|1|2025-08-19!2025-08-19|5|0|0#2|1|20:19:54!21:19:53|5|0|0",
-                 "type": "sslog",
-                 "adom_to_read": ""
-             }
+           "method": "get",
+           "url": "/gui/sys/event-log",
+           "params": {
+             "showRaw": 0,
+             "startIndex": 0,
+             "results": 10000,
+             "key": "elog",
+             "search": "1|1|2025-08-19!2025-08-19|5|0|0#2|1|20:19:54!21:19:53|5|0|0",
+             "type": "sslog",
+             "adom_to_read": ""
+           }
          }
 
       .. note::
-  
+
          - ``showRaw`` is for instructing to return the log in a structured
            format (``0``) or in a raw format (``1``).
 
-         - The ``startIndex`` parameter is used to specify the starting point 
+         - The ``startIndex`` parameter is used to specify the starting point
            for the logs to be returned. This is useful for pagination.
 
-         - The ``search`` parameter is used to filter the logs based on the 
+         - The ``search`` parameter is used to filter the logs based on the
            date and time range. The format is as follows:
 
            - `1|1|YYYY-MM-DD!YYYY-MM-DD|5|0|0`: Date range
@@ -470,7 +475,7 @@ The following example shows how to return 10K event logs captured on August
                "url": "/gui/sys/event-log"
              }
            ]
-         }          
+         }
 
 How to generate a FortiManager CSR using FortiManager GUI API?
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -491,7 +496,9 @@ the FortiManager using its GUI API:
 
       .. code-block:: text
 
-         POST https://10.210.35.200:443/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
          {
            "method": "post",
@@ -517,10 +524,10 @@ the FortiManager using its GUI API:
          }
 
       .. note::
-  
+
          - The ``gen_name`` is the name of the CSR to be generated.
          - The ``gen_subject`` is the subject of the CSR.
-         - The ``gen_subj_alt_name`` is the Subject Alternative Name (SAN) of 
+         - The ``gen_subj_alt_name`` is the Subject Alternative Name (SAN) of
            the CSR.
          - The ``key_type`` can be either ``1`` for RSA or ``2`` for ECC.
          - The ``gen_size`` is the key size in bits (e.g., 2048).
@@ -536,7 +543,7 @@ the FortiManager using its GUI API:
 
    .. tab-item:: RESPONSE
 
-      .. code-block:: text
+      .. code-block:: json
 
          {
            "result": [
@@ -562,16 +569,15 @@ operation.
 The following example shows how to import a signed certificate named
 ``fmg_76_interim`` using the FortiManager GUI API:
 
-.. tab-set:: 
+.. tab-set::
 
    .. tab-item:: REQUEST
 
       .. code-block:: shell
 
-         curl -v -s -k -b cookie.jar \
+         curl -s -k -b cookie.jar \
            -H "Xsrf-Token: ${csrf_token}" \
-           -X POST \
-           https://${fmg}/flatui/api/gui/system/certification/local \
+           https://${fmg_ip}/flatui/api/gui/system/certification/local \
            -F "cert_name=fmg_76_interim" \
            -F "cert_key_name=" \
            -F "password=" \
@@ -595,7 +601,66 @@ The following example shows how to import a signed certificate named
                "url": "/gui/system/certification/local"
              }
            ]
-         }        
+         }
+
+How to import a floor plan image?
++++++++++++++++++++++++++++++++++
+
+This is to upload a floor plan image for an existing floor map entry. The
+floor map entry must exist prior to uploading its floor plan image (see
+:ref:`How to add a floor map entry?`).
+
+The following example shows how to upload the ``sample-floorplan.png`` image
+using the FortiManager GUI API:
+
+.. tab-set::
+
+   .. tab-item:: REQUEST
+
+      .. code-block:: shell
+
+         curl -v -s -k -b cookie.jar \
+           -H "Xsrf-Token: ${csrf_token}" \
+           -X POST \
+           https://${fmg}:${port}/flatui/api/gui/adoms/<adom_oid>/floormap/import \
+           -F "floorname=location_001::building_name_001::1_floormap" \
+           -F "type=png" \
+           -F "width=843" \
+           -F "height=194" \
+           -F "csrfmiddlewaretoken=${csrf_token}" \
+           -F "csrf_token=${csrf_token}" \
+           -F "filepath=@sample-floorplan.png;type=image/png" | jq
+
+      .. note::
+
+         - ``<adom_oid>`` in the URL is the ADOM OID hosting the floor map;
+           see :ref:`How to get the ADOM OID?` for how to get it.
+         - ``floorname`` is the ``map-path`` of the floor map entry, i.e.
+           ``<location>::<building>::<entry>``.
+         - ``type``, ``width`` and ``height`` describe the uploaded image.
+         - Don't forget the cookies from the login operation (see
+           :ref:`How to Login?`) and the ``Xsrf-Token`` header.
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "result": [
+             {
+               "data": {
+                 "name": "1_floormap",
+                 "oid": 18368
+               },
+               "id": null,
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/gui/adoms/<adom_oid>/floormap/import"
+             }
+           ]
+         }
 
 How to get the FortiManager Uptime?
 +++++++++++++++++++++++++++++++++++
@@ -609,16 +674,18 @@ FortiManager GUI API:
 
       .. code-block:: text
 
-         POST https://10.210.35.200:443/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
          {
-             "method": "get",
-             "url": "/gui/sys/uptime"
+           "method": "get",
+           "url": "/gui/sys/uptime"
          }
 
    .. tab-item:: RESPONSE
 
-      .. code-block:: text
+      .. code-block:: json
          :emphasize-lines: 27
 
          {
@@ -674,14 +741,16 @@ FortiManager GUI API:
 
       .. code-block:: text
 
-         POST https://10.210.34.120/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
          {
-             "url": "/gui/adom/um/package/version",
-             "method": "get",
-             "params": {
-                 "key": "07006000NIDS02405"
-             }
+           "method": "get",
+           "url": "/gui/adom/um/package/version",
+           "params": {
+             "key": "07006000NIDS02405"
+           }
          }
 
    .. tab-item:: RESPONSE
@@ -741,7 +810,7 @@ FortiManager GUI API:
            ]
          }
 
-You can now use the returned `id` for setting the package version.         
+You can now use the returned `id` for setting the package version.
 
 How to set the package version?
 +++++++++++++++++++++++++++++++
@@ -750,7 +819,6 @@ This is when you want to set the package version that FortiManager acting as a
 FDS server will serve to its managed FortiGate devices:
 
 .. thumbnail:: images/alternative_fortimanager_api/image_003.png
-
 
 The following example shows how to set the package version for the *IPS
 Signature Database (Regular)* (``07006000NIDS02405``) object using the FortiManager GUI API:
@@ -761,15 +829,17 @@ Signature Database (Regular)* (``07006000NIDS02405``) object using the FortiMana
 
       .. code-block:: text
 
-         POST https://10.210.34.120/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
          {
-             "url": "/gui/adom/um/package/version",
-             "method": "change",
-             "params": {
-                 "key": "07006000NIDS02405",
-                 "version": 2228300
-             }
+           "method": "change",
+           "url": "/gui/adom/um/package/version",
+           "params": {
+             "key": "07006000NIDS02405",
+             "version": 2228300
+           }
          }
 
    .. tab-item:: RESPONSE
@@ -798,41 +868,47 @@ How to get session information?
 
 Caught in #0643655.
 
-**REQUEST:**
+The following example shows how to get the current session information:
 
-.. code-block::
+.. tab-set::
 
-   POST https://10.210.35.200:443/cgi-bin/module/flatui_proxy
+   .. tab-item:: REQUEST
 
-   {
-       "method": "get",
-       "url": "/gui/sys/session"
-   }
+      .. code-block:: text
 
-**RESPONSE:**
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
-.. code-block::
+         {
+           "method": "get",
+           "url": "/gui/sys/session"
+         }
 
-   {
-       "result": [
-           {
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "result": [
+             {
                "data": {
-                   "admin_adom": "root",
-                   "admin_prof": "Super_User",
-                   "admin_user": "admin",
-                   "adom_list": [],
-                   "adom_override": 0,
-                   "login_user": "admin"
+                 "admin_adom": "root",
+                 "admin_prof": "Super_User",
+                 "admin_user": "admin",
+                 "adom_list": [],
+                 "adom_override": 0,
+                 "login_user": "admin"
                },
                "id": null,
                "status": {
-                   "code": 0,
-                   "message": ""
+                 "code": 0,
+                 "message": ""
                },
                "url": "/gui/sys/session"
-           }
-       ]
-   }
+             }
+           ]
+         }
 
 How to get an installation log for a given task?
 ++++++++++++++++++++++++++++++++++++++++++++++++
@@ -849,41 +925,27 @@ ID is ``2243``:
 
       .. code-block:: text
 
-         POST https://10.210.34.120/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
          Content-Type: application/json
-         Xsrf-Token: 7PdpjDYkaR18jfMoc6N9ccA+cXBx69T
-         
+         Xsrf-Token: <csrf_token>
+
          {
-           "url": "/gui/deployment/adom/devices/39590/tasks/2243/log/preview",
-           "method": "get"
+           "method": "get",
+           "url": "/gui/deployment/adom/devices/39590/tasks/2243/log/preview"
          }
-         
+
+      .. note::
+
+         - ``39590`` is the OID of the device.
+         - ``2243`` is the task ID.
+
    .. tab-item:: RESPONSE
 
       .. code-block:: text
-   
-         200
-         date: Wed, 04 Dec 2024 14:25:30 GMT
-         cache-control: no-store,no-cache,must-revalidate
-         expires: -1
-         pragma: no-cache
-         x-time-request: 1733322330
-         x-frame-options: SAMEORIGIN
-         upgrade: h2
-         connection: Upgrade, Keep-Alive
-         vary: Accept-Encoding
-         strict-transport-security: max-age=63072000
-         x-ua-compatible: IE=Edge
-         x-xss-protection: 1; mode=block
-         x-content-type-options: nosniff
-         content-security-policy: frame-ancestors 'none'; object-src 'none'; script-src 'self';
-         content-length: 561
-         keep-alive: timeout=5, max=500
-         content-type: html
-   
+
          Starting log (Run on device)
-   
-   
+
+
          Start installing
          fgt-001  config endpoint-control fctems
          fgt-001 (fctems)  edit 1
@@ -891,7 +953,7 @@ ID is ``2243``:
          Provided string is not an EMS Cloud access key. Please provide a EMS Cloud access key.
          (Length should be 20, provided string length is 10)
          node_check_object fail! for cloud-authentication-access-key 0123456789
-         
+
          value parse error before '0123456789'
          Command fail. Return code -61
          fgt-001 (1)  next
@@ -903,7 +965,7 @@ ID is ``2243``:
          Provided string is not an EMS Cloud access key. Please provide a EMS Cloud access key.
          (Length should be 20, provided string length is 10)
          node_check_object fail! for cloud-authentication-access-key 0123456789
-         
+
          value parse error before '0123456789'
          Command fail. Return code -61
          fgt-001 (2)  next
@@ -924,18 +986,23 @@ ID is ``2243``:
          fgt-001 (z_001)  set interface "port8" "port9" "port10"
          fgt-001 (z_001)  next
          fgt-001 (zone)  end
-         
-         
+
+
          ---> generating verification report
          <--- done generating verification report
-         
-         
-         install finished      
+
+
+         install finished
+
+      .. note::
+
+         The response is returned as plain text (``Content-Type: html``), not
+         as JSON.
 
 Some URLs caught in #0659916
 ++++++++++++++++++++++++++++
 
-.. code-block::
+.. code-block:: text
 
    Fri 2020-10-23 10:11:38.788 ======== PARAMETERS THAT ARE BEING USED ========
    Fri 2020-10-23 10:11:38.788 test type = json
@@ -958,179 +1025,218 @@ ID `184` and its revisions `123` and `124`:
 .. tab-set::
 
    .. tab-item:: REQUEST
-    
-      .. code-block::
 
-         POST https://10.210.35.208:443/cgi-bin/module/flatui_proxy
-   
+      .. code-block:: text
+
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
+
          {
-             "url": "/gui/adom/dvm/device/revision/diff",
-             "method": "get",
-             "params": {
-                 "deviceId": "184",
-                 "from": 123,
-                 "to": 124,
-                 "options": 0
-             },
-             "id": 1
+           "method": "get",
+           "url": "/gui/adom/dvm/device/revision/diff",
+           "params": {
+             "deviceId": "184",
+             "from": 123,
+             "to": 124,
+             "options": 0
+           }
          }
 
    .. tab-item:: RESPONSE
-    
-      .. code-block::
+
+      .. code-block:: json
 
          {
-             "result": [
-                 {
-                     "data": {
-                         "patch": [ "..." ],
-                         "version1": "#config-version=FGVMK6-7...",
-                         "version2": "#config-version=FGVMK6-7..."
-                     },
-                     "id": 1,
-                     "status": {
-                         "code": 0,
-                         "message": ""
-                     },
-                     "url": "/gui/adom/dvm/device/revision/diff"
-                 }
-             ]
-         }            
-      
+           "result": [
+             {
+               "data": {
+                 "patch": [ "..." ],
+                 "version1": "#config-version=FGVMK6-7...",
+                 "version2": "#config-version=FGVMK6-7..."
+               },
+               "id": null,
+               "status": {
+                 "code": 0,
+                 "message": ""
+               },
+               "url": "/gui/adom/dvm/device/revision/diff"
+             }
+           ]
+         }
+
       .. note::
 
-          - The ``patch`` array contains the diff between the two device 
-            revisions.
-          - The ``version1`` and ``version2`` fields contain the full 
-            configuration of the two revisions.
+         - The ``patch`` array contains the diff between the two device
+           revisions.
+         - The ``version1`` and ``version2`` fields contain the full
+           configuration of the two revisions.
 
 How to get the factory default config of a managed device?
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-**REQUEST**:
+The following example shows how to get the factory default configuration of
+the managed device ``dut_fgt1``:
 
-.. code-block::
+.. tab-set::
 
-   {
-     "url": "/gui/adom/dvm/device/revision/content", 
-     "method": "get_download", 
-     "params": {
-       "deviceId": "201", 
-       "deviceName": "dut_fgt1", 
-       "rev": 0, 
-       "sn": "FGVMULREDACTED77", 
-       "options": 3, 
-       "user": "admin", 
-       "password": ""
-     }
-   }
+   .. tab-item:: REQUEST
 
-**RESPONSE**:
+      .. code-block:: text
 
-.. code-block::
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
 
-   #config-version=FGVMK6-6.00-FW-build1803-000000:opmode=0:vdom=0:user=admin
-   #version=600
-   #build=1803
-   #branch_pt=1803
-   #platform=FORTIGATE-VM64-KVM
-   #serialno=FGVMULREDACTED77
-   #logdisk=1
-   #mgmt.data=00000000000000000000,00000000000000000000,00000000000000000000,00000000000000000000
-   #mgmt.dat2=00000000000000000000,00000000000000000000,00000000000000000000,00000000000000000000
+         {
+           "method": "get_download",
+           "url": "/gui/adom/dvm/device/revision/content",
+           "params": {
+             "deviceId": "201",
+             "deviceName": "dut_fgt1",
+             "rev": 0,
+             "sn": "FGVMULREDACTED77",
+             "options": 3,
+             "user": "admin",
+             "password": ""
+           }
+         }
 
-   config system global
-   set alias "FortiGate-VM64-KVM"
-   set hostname "FortiGate-VM64-KVM"
-   set timezone 04
-   end
-   config system accprofile
-   edit "prof_admin"
-   set secfabgrp read-write
-   set ftviewgrp read-write
-   set authgrp read-write
-   set sysgrp read-write
-   set netgrp read-write
+   .. tab-item:: RESPONSE
+
+      .. code-block:: text
+
+         #config-version=FGVMK6-6.00-FW-build1803-000000:opmode=0:vdom=0:user=admin
+         #version=600
+         #build=1803
+         #branch_pt=1803
+         #platform=FORTIGATE-VM64-KVM
+         #serialno=FGVMULREDACTED77
+         #logdisk=1
+         #mgmt.data=00000000000000000000,00000000000000000000,00000000000000000000,00000000000000000000
+         #mgmt.dat2=00000000000000000000,00000000000000000000,00000000000000000000,00000000000000000000
+
+         config system global
+         set alias "FortiGate-VM64-KVM"
+         set hostname "FortiGate-VM64-KVM"
+         set timezone 04
+         end
+         config system accprofile
+         edit "prof_admin"
+         set secfabgrp read-write
+         set ftviewgrp read-write
+         set authgrp read-write
+         set sysgrp read-write
+         set netgrp read-write
 
 How to operate the policy package check operation?
 ++++++++++++++++++++++++++++++++++++++++++++++++++
 
 1. Trigger the policy package check operation
 
-**REQUEST:**
+   .. tab-set::
 
-.. code-block:: json
+      .. tab-item:: REQUEST
 
-   {
-       "method": "create", 
-       "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
-   }
+         .. code-block:: text
 
-where ``157`` and ``7494`` are the ADOM and Policy Package OIDs respectively.
+            POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+            Content-Type: application/json
+            Xsrf-Token: <csrf_token>
 
-**RESPONSE:**
+            {
+              "method": "create",
+              "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
+            }
 
-.. code-block:: json
+         .. note::
 
-   {
-       "result": [
-           {
-               "data": {
-                   "taskId": 365
-               },
-               "id": null,
-               "status": {
-                   "code": 0,
-                   "message": ""
-               },
-               "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
-           }
-       ]
-   }
+            ``157`` and ``7494`` are the ADOM and Policy Package OIDs
+            respectively.
 
-It is required to wait for task completion.
+      .. tab-item:: RESPONSE
+
+         .. code-block:: json
+
+            {
+              "result": [
+                {
+                  "data": {
+                    "taskId": 365
+                  },
+                  "id": null,
+                  "status": {
+                    "code": 0,
+                    "message": ""
+                  },
+                  "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
+                }
+              ]
+            }
+
+         It is required to wait for task completion.
 
 2. Get the Policy Package check result
 
-**REQUEST:**
+   .. tab-set::
 
-.. code-block:: json
+      .. tab-item:: REQUEST
 
-   {
-       "method": "get", 
-       "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
-   }
+         .. code-block:: text
 
-In fact this request will alway return the latest Policy Package check report.
+            POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+            Content-Type: application/json
+            Xsrf-Token: <csrf_token>
 
-**RESPONSE:**
+            {
+              "method": "get",
+              "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
+            }
 
-.. code-block::
+         .. note::
 
-   {
-       "result": [
-           {
-               "status": "ok",
-               "timestamp": "Mon Apr 19 10:14:35 2021",
-               "type": 1,
-               "name": "demo",
-               "pkgname": "ppkg_buggy",
-               "rec": [
-                   {
-                       "type": 3,
-                       "name": "4",
-                       "full_shadow_count": "3",
-                       "partial_shadow_count": "8",
-                       "none policy count": "0",
-                       "none_rec": [],
-                       "rec": [
-                           [REPORT HERE]
-                       ]
-                   }
-               ]
-           }
-       ]
-   }
+            ``157`` and ``7494`` are the ADOM and Policy Package OIDs
+            respectively.
+
+      .. tab-item:: RESPONSE
+
+         .. code-block:: json
+
+            {
+              "result": [
+                {
+                  "data": {
+                    "status": "ok",
+                    "timestamp": "Mon Apr 19 10:14:35 2021",
+                    "type": 1,
+                    "name": "demo",
+                    "pkgname": "ppkg_buggy",
+                    "rec": [
+                      {
+                        "type": 3,
+                        "name": "4",
+                        "full_shadow_count": "3",
+                        "partial_shadow_count": "8",
+                        "none policy count": "0",
+                        "none_rec": [],
+                        "rec": [
+                          "[REPORT HERE]"
+                        ]
+                      }
+                    ]
+                  },
+                  "id": null,
+                  "status": {
+                    "code": 0,
+                    "message": ""
+                  },
+                  "url": "/gui/adoms/157/pkgs/7494/consistency-checker"
+                }
+              ]
+            }
+
+         In fact this request will alway return the latest Policy Package check
+         report.
 
 How to operate a policy package diff operation?
 +++++++++++++++++++++++++++++++++++++++++++++++
@@ -1141,53 +1247,59 @@ How to operate a policy package diff operation?
 
       .. tab-item:: REQUEST
 
-         .. code-block:: json
-        
+         .. code-block:: text
+
+            POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+            Content-Type: application/json
+            Xsrf-Token: <csrf_token>
+
             {
-                "url": "/gui/adom/installation/pkg/install",
-                "method": "processPreview",
-                "params": {
-                    "pkgOid": 3292,
-                    "installDevIds": "170-0"
-                }
+              "method": "processPreview",
+              "url": "/gui/adom/installation/pkg/install",
+              "params": {
+                "pkgOid": 3292,
+                "installDevIds": "170-0"
+              }
             }
 
-         where ``pkgOid`` and ``installDevIds`` are the policy package and 
-         managed device OIDs. For the managed device, "170-0" refers to device 
-         OID and VDOM OID.
+         .. note::
+
+            ``pkgOid`` and ``installDevIds`` are the policy package and
+            managed device OIDs. For the managed device, ``170-0`` refers to
+            device OID and VDOM OID.
 
       .. tab-item:: RESPONSE
 
          .. code-block:: json
-        
+
             {
-                "result": [
-                    {
-                        "data": {
-                            "isSchd": 0,
-                            "msg": "",
-                            "result": "ok",
-                            "tid": 369
-                        },
-                        "id": null,
-                        "status": {
-                            "code": 0,
-                            "message": ""
-                        },
-                        "url": "/gui/adom/installation/pkg/install"
-                    }
-                ]
+              "result": [
+                {
+                  "data": {
+                    "isSchd": 0,
+                    "msg": "",
+                    "result": "ok",
+                    "tid": 369
+                  },
+                  "id": null,
+                  "status": {
+                    "code": 0,
+                    "message": ""
+                  },
+                  "url": "/gui/adom/installation/pkg/install"
+                }
+              ]
             }
 
-         When we look in task monitor in FortiManager GUI, this action trigger 
-         a *copy* operation. 
-        
-         When the task is complete we have to trigger an install preview 
+         When we look in task monitor in FortiManager GUI, this action trigger
+         a *copy* operation.
+
+         When the task is complete we have to trigger an install preview
          operation.
 
 2. Trigger an install preview operation
 
-   Here we could use the normal FortiManager JSON RPC API, but we have to 
+   Here we could use the normal FortiManager JSON RPC API, but we have to
    remain in the same session. This is why we're using the flatui_proxy to
    trigger the install preview operation.
 
@@ -1210,91 +1322,144 @@ It's a two steps process:
 Trigger the CSV export task
 ___________________________
 
-That's an example:
+The following example shows how to trigger the CSV export of the firewall
+policies:
 
-**REQUEST**:
+.. tab-set::
 
-.. code-block:: json
+   .. tab-item:: REQUEST
 
-   {
-       "url": "/gui/adoms/157/pkgs/3292/file-csv",
-       "method": "create",
-       "params": {
-           "content": [
+      .. code-block:: text
+
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
+
+         {
+           "method": "create",
+           "url": "/gui/adoms/157/pkgs/3292/file-csv",
+           "params": {
+             "content": [
                {
-                   "cateId": 181,
-                   "fields": [
-                       "policyid",
-                       "action",
-                       "name"
-                   ]
+                 "cateId": 181,
+                 "fields": [
+                   "policyid",
+                   "action",
+                   "name"
+                 ]
                }
+             ]
+           }
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "result": [
+             {
+               "data": {
+                 "taskid": "a287fb14-0b18-11ec-ae55-02090f000116"
+               },
+               "id": null,
+               "status": {
+                 "code": 0,
+                 "message": ""
+               },
+               "url": "/gui/adoms/157/pkgs/3292/file-csv"
+             }
            ]
-       }
-   }
-   
+         }
+
 Let's have a look at the ``content`` attribute.
 
 - ``cateId`` is the type of the policy we want to export. In this example
-  ``181`` is for the ``firewall policy``. 
-  
+  ``181`` is for the ``firewall policy``.
+
   * Should you want to export ``global header policy`` or ``global footer
     policy`` you will have to use ``1474`` or ``1476`` respectively.
-  
+
   * For ``firewall shaping-policy`` or ``firewall proxy-policy`` you will have
-    to use ``1640`` or ``1844`` respectively. 
+    to use ``1640`` or ``1844`` respectively.
 
   * All of those ID could be obtain by using the commands:
 
-    .. code-block::
+    .. code-block:: text
 
        execute fmpolicy print-adom-object <adom> ?
        execute fmpolicy print-adom-package <adom> 1 <package> ?
 
 - It is possible to ask for multiple policy types in a single request:
 
-**REQUEST**:
+.. tab-set::
 
-.. code-block:: json
+   .. tab-item:: REQUEST
 
-   {
-       "url": "/gui/adoms/157/pkgs/3292/file-csv",
-       "method": "create",
-       "params": {
-           "content": [
+      .. code-block:: text
+
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
+         Content-Type: application/json
+         Xsrf-Token: <csrf_token>
+
+         {
+           "method": "create",
+           "url": "/gui/adoms/157/pkgs/3292/file-csv",
+           "params": {
+             "content": [
                {
-                   "cateId": 181,
-                   "fields": [
-                       "policyid",
-                       "action",
-                       "name"
-                   ]
+                 "cateId": 181,
+                 "fields": [
+                   "policyid",
+                   "action",
+                   "name"
+                 ]
                }
                {
-                   "cateId": 1474,
-                   "fields": [
-                       "policyid",
-                       "action",
-                       "name",
-                       "comments",
-                       "srcaddr"
-                   ]
+                 "cateId": 1474,
+                 "fields": [
+                   "policyid",
+                   "action",
+                   "name",
+                   "comments",
+                   "srcaddr"
+                 ]
                },
-                   "cateId": 1476,
-                   "fields": [
-                       "policyid",
-                       "action",
-                       "name",
-                       "dstaddr"
-                   ]
-               }                              
+                 "cateId": 1476,
+                 "fields": [
+                   "policyid",
+                   "action",
+                   "name",
+                   "dstaddr"
+                 ]
+               }
+             ]
+           }
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+
+         {
+           "result": [
+             {
+               "data": {
+                 "taskid": "a287fb14-0b18-11ec-ae55-02090f000116"
+               },
+               "id": null,
+               "status": {
+                 "code": 0,
+                 "message": ""
+               },
+               "url": "/gui/adoms/157/pkgs/3292/file-csv"
+             }
            ]
-       }
-   }
-   
+         }
+
 As you can see, we can also be very specific when it comes to declare the fields
 we want to be exported in the CSV output. And the other important information,
-is that the order of the exported fields will be respected. 
+is that the order of the exported fields will be respected.
 
 For instance, in
 the above request, the FortiManager will export the fields ``policyid``, ``action``,
@@ -1304,58 +1469,52 @@ the above request, the FortiManager will export the fields ``policyid``, ``actio
 Obviously, values ``157`` and ``3293`` are the ADOM and Policy Package OID
 respectively.
 
-In all cases, this is the kind of response you will get:
-
-**RESPONSE:**
-
-.. code-block:: json
-
-   {
-      "result": [
-        {
-            "data": {
-                "taskid": "a287fb14-0b18-11ec-ae55-02090f000116"
-            },
-            "id": null,
-            "status": {
-                "code": 0,
-                "message": ""
-            },
-            "url": "/gui/adoms/157/pkgs/3292/file-csv"
-        }
-      ]
-   }
-
 Download the CSV file
 _____________________
 
-**REQUEST:**
+The following example shows how to download the resulting CSV file:
 
-.. code-block::
+.. tab-set::
 
-   GET https://secops-demo-001.gcp.fortipoc.net:10421/flatui/api/gui/download?filepath=policypackage-3292.csv&downloadname=ppkg_branches-20210901-120531.csv
+   .. tab-item:: REQUEST
 
-**RESPONSE:**
+      .. code-block:: text
 
-.. code-block::
+         GET https://<fmg_ip>/flatui/api/gui/download?filepath=policypackage-3292.csv&downloadname=ppkg_branches-20210901-120531.csv
+         Xsrf-Token: <csrf_token>
 
-   policyid,action,name,scope
-   "1","accept","ul_egress_traffic","[All Devices/Groups]"
-   "2","accept","ol_ingress_traffic","[All Devices/Groups]"
-   "3","accept","ol_egress_traffic","[All Devices/Groups]"
-   "10001","accept","policy_0001","[All Devices/Groups]"
-   "10002","accept","policy_0002","[All Devices/Groups]"
-   "10003","accept","policy_0003","[All Devices/Groups]"
-   "11001","deny","","[All Devices/Groups]"
-   "10004","accept","policy_0004","[All Devices/Groups]"
-   "10005","accept","policy_0005","[All Devices/Groups]"
-   "10006","accept","policy_0006","[All Devices/Groups]"
-   "10007","accept","policy_0007","[All Devices/Groups]"
-   "10008","accept","policy_0008","[All Devices/Groups]"
-   [...]    
+      An equivalent ``curl`` command:
 
-The attribute ``downloadname`` is optional; if ommited, the CSV file name will
-be from the value of the ``filepath`` attribute.
+      .. code-block:: shell
+
+         curl -s -k -b cookie.jar \
+           -H "Xsrf-Token: ${csrf_token}" \
+           -o ppkg_branches-20210901-120531.csv \
+           "https://${fmg_ip}/flatui/api/gui/download?filepath=policypackage-3292.csv&downloadname=ppkg_branches-20210901-120531.csv"
+
+      .. note::
+
+         The attribute ``downloadname`` is optional; if ommited, the CSV file
+         name will be from the value of the ``filepath`` attribute.
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: text
+
+         policyid,action,name,scope
+         "1","accept","ul_egress_traffic","[All Devices/Groups]"
+         "2","accept","ol_ingress_traffic","[All Devices/Groups]"
+         "3","accept","ol_egress_traffic","[All Devices/Groups]"
+         "10001","accept","policy_0001","[All Devices/Groups]"
+         "10002","accept","policy_0002","[All Devices/Groups]"
+         "10003","accept","policy_0003","[All Devices/Groups]"
+         "11001","deny","","[All Devices/Groups]"
+         "10004","accept","policy_0004","[All Devices/Groups]"
+         "10005","accept","policy_0005","[All Devices/Groups]"
+         "10006","accept","policy_0006","[All Devices/Groups]"
+         "10007","accept","policy_0007","[All Devices/Groups]"
+         "10008","accept","policy_0008","[All Devices/Groups]"
+         [...]
 
 How to download exported templates file?
 ++++++++++++++++++++++++++++++++++++++++
@@ -1363,16 +1522,29 @@ How to download exported templates file?
 See section :ref:`How to export a selected list of templates?` for more details
 about exporting FortiManager Provisioning Templates using the FortiManager API.
 
-The following example shows how to download an exported templates file:
+The following example shows how to download the exported templates file
+``export_template_-FMG-VMTM24012156-BCBLjl.json`` produced by task ``952``:
 
-.. code-block:: shell
+.. tab-set::
 
-   export filename=export_template_-FMG-VMTM24012156-BCBLjl.json
-   export takid=952
+   .. tab-item:: REQUEST
 
-   curl -o ${filename} -s -k -b cookie.jar \
-     -H "Content-Type: application/json" 
-     -H "Xsrf-Token: ${token}" https://10.210.34.120/flatui/api/gui/deploy/export\?filename=${filename}\&downloadname=${taskid}_${filename}
+      .. code-block:: text
+
+         GET https://<fmg_ip>/flatui/api/gui/deploy/export?filename=export_template_-FMG-VMTM24012156-BCBLjl.json&downloadname=952_export_template_-FMG-VMTM24012156-BCBLjl.json
+         Xsrf-Token: <csrf_token>
+
+      An equivalent ``curl`` command:
+
+      .. code-block:: shell
+
+         filename=export_template_-FMG-VMTM24012156-BCBLjl.json
+         taskid=952
+
+         curl -s -k -b cookie.jar \
+           -H "Xsrf-Token: ${csrf_token}" \
+           -o ${filename} \
+           "https://${fmg_ip}/flatui/api/gui/deploy/export?filename=${filename}&downloadname=${taskid}_${filename}"
 
 How to download a FortiManager packet capture?
 ++++++++++++++++++++++++++++++++++++++++++++++
@@ -1380,16 +1552,26 @@ How to download a FortiManager packet capture?
 See section :ref:`FortiManager Packet capture` for more details about operating
 FortiManager packet captures using the FortiManager API.
 
-The following example shows how to download an existing FortiManager packet
-capture file:
+The following example shows how to download the existing FortiManager packet
+capture file ``sniffer_port1.1.pcap``:
 
-.. code-block:: shell
+.. tab-set::
 
-   curl -o sniffer_port1.1.pcap  -v -s -k -b cookie.jar \
-     -H "Xsrf-Token: uvTrN9S6HJrxXWPanUkVwA5IRXDdql7" \
-     -H "Content-Type: application/json" \
-     'https://{{fmg_ip}}/flatui/api/gui/sniff/export?filename=sniffer_port1.1.pcap&downloadname=sniffer_port1.1.pcap'
+   .. tab-item:: REQUEST
 
+      .. code-block:: text
+
+         GET https://<fmg_ip>/flatui/api/gui/sniff/export?filename=sniffer_port1.1.pcap&downloadname=sniffer_port1.1.pcap
+         Xsrf-Token: <csrf_token>
+
+      An equivalent ``curl`` command:
+
+      .. code-block:: shell
+
+         curl -s -k -b cookie.jar \
+           -H "Xsrf-Token: ${csrf_token}" \
+           -o sniffer_port1.1.pcap \
+           "https://${fmg_ip}/flatui/api/gui/sniff/export?filename=sniffer_port1.1.pcap&downloadname=sniffer_port1.1.pcap"
 
 How to get the list of vulnerabilities for your managed devices?
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -1408,13 +1590,13 @@ managed devices in the ADOM ``root``:
 
       .. code-block:: text
 
-         POST https://10.210.34.139/cgi-bin/module/flatui_proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
          Content-Type: application/json
-         Xsrf-Token: P6DtO5DLqp8ox5ZI9sjgdw6lEzbAXuA
+         Xsrf-Token: <csrf_token>
 
          {
-             "url": "/gui/adoms/3/dvm/psirt",
-             "method": "get"
+           "method": "get",
+           "url": "/gui/adoms/3/dvm/psirt"
          }
 
       .. note::
@@ -1425,7 +1607,7 @@ managed devices in the ADOM ``root``:
 
       .. literalinclude:: datas/alternative_fortimanager_api/output_001.json
          :language: json
-      
+
 You can consider reading section :ref:`How to get Fortinet vulnerabilities for
 your managed devices?` to get the list of vulnerabilities for your managed
 devices using a more regular way.
@@ -1453,29 +1635,28 @@ The following example shows how to partial install an IPS profile named
 
          .. code-block:: text
 
-            POST https://10.210.34.126/cgi-bin/module/flatui-proxy
+            POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
             Content-Type: application/json
-            Xsrf-Token: 1dR+q9mBD3hKPWyw7xoZgmvViT3L5aA
-            Content-Length: 213
+            Xsrf-Token: <csrf_token>
 
             {
-                "url": "/gui/installation/adoms/170/objects",
-                "method": "get",
-                "params": {
-                    "objects": [
-                        {
-                            "cate": 288,
-                            "key": "ips_sensor_001"
-                        }
-                    ]
-                }
+              "method": "get",
+              "url": "/gui/installation/adoms/170/objects",
+              "params": {
+                "objects": [
+                  {
+                    "cate": 288,
+                    "key": "ips_sensor_001"
+                  }
+                ]
+              }
             }
 
          .. note::
-          
-            - ``170`` is the OID of the ADOM to which the IPS profile belongs. 
+
+            - ``170`` is the OID of the ADOM to which the IPS profile belongs.
               You can't use the symbolic ADOM name.
-            - ``288`` is the category ID for IPS profiles. You can get it by 
+            - ``288`` is the category ID for IPS profiles. You can get it by
               using the command ``execute fmpolicy print-adom-object <adom> ?``.
 
       .. tab-item:: RESPONSE
@@ -1510,7 +1691,7 @@ The following example shows how to partial install an IPS profile named
             }
 
          .. note::
-           
+
             The list of targets is in the ``data`` block of the response. Each
             target is represented by a device OID and a VDOM OID.
 
@@ -1523,61 +1704,59 @@ The following example shows how to partial install an IPS profile named
 
          .. code-block:: text
 
-            POST https://10.210.34.126/cgi-bin/module/flatui-proxy
+            POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
             Content-Type: application/json
-            Xsrf-Token: 1dR+q9mBD3hKPWyw7xoZgmvViT3L5aA
-            Content-Length: 487
+            Xsrf-Token: <csrf_token>
 
             {
-                "url": "/gui/installation/adoms/170/objects",
-                "method": "post",
-                "params": {
-                    "objects": [
-                        {
-                            "cate":288, 
-                            "key": "ips_sensor_001"
-                        }
-                    ],
-                    "scope": [
-                        {
-                            "oid": 1074,
-                            "vdom": 3
-                        },
-                        {
-                            "oid": 1086,
-                            "vdom": 3
-                        },
-                        {
-                            "oid": 1062,
-                            "vdom": 3
-                        }
-                    ],
-                    "comment": ""
-                }
+              "method": "post",
+              "url": "/gui/installation/adoms/170/objects",
+              "params": {
+                "objects": [
+                  {
+                    "cate": 288,
+                    "key": "ips_sensor_001"
+                  }
+                ],
+                "scope": [
+                  {
+                    "oid": 1074,
+                    "vdom": 3
+                  },
+                  {
+                    "oid": 1086,
+                    "vdom": 3
+                  },
+                  {
+                    "oid": 1062,
+                    "vdom": 3
+                  }
+                ],
+                "comment": ""
+              }
             }
-
 
          .. note::
 
-            The list of targets is specified in the ``scope`` block of the 
+            The list of targets is specified in the ``scope`` block of the
             request. Each target is represented by a device OID and a VDOM
             OID. However, you could have used symbolic names instead of OIDs:
 
             .. code-block:: json
 
                "scope": [
-                    {
-                        "name": "dev_001",
-                        "vdom": "root"
-                    },
-                    {
-                        "name": "dev_002",
-                        "vdom": "root"
-                    },
-                    {
-                        "name": "dev_003",
-                        "vdom": "root"
-                    }
+                 {
+                   "name": "dev_001",
+                   "vdom": "root"
+                 },
+                 {
+                   "name": "dev_002",
+                   "vdom": "root"
+                 },
+                 {
+                   "name": "dev_003",
+                   "vdom": "root"
+                 }
                ]
 
       .. tab-item:: RESPONSE
@@ -1608,7 +1787,7 @@ The following example shows how to partial install an IPS profile named
 How to operate the Feature Visibility in Device Manager?
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-This is to enable/disable the menu items exposed in the FortiManager GUI Device 
+This is to enable/disable the menu items exposed in the FortiManager GUI Device
 Manager, for a given ADOM.
 
 The following example shows how to set the Feature Visibility for the ``root``
@@ -1620,102 +1799,93 @@ ADOM with OID ``3``:
 
       .. code-block:: text
 
-         POST https://10.210.34.126/cgi-bin/module/flatui-proxy
+         POST https://<fmg_ip>/cgi-bin/module/flatui_proxy
          Content-Type: application/json
-         Xsrf-Token: 1dR+q9mBD3hKPWyw7xoZgmvViT3L5aA
-         Content-Length: 487
+         Xsrf-Token: <csrf_token>
 
-         <paste the content of payload.json here>
+         {
+           "method": "update",
+           "url": "/gui/adoms/3/customize",
+           "params": {
+             "dvmCustomize": {
+               "dvmConfigDisplayOpts": [
+                 "dashboard",
+                 "interface",
+                 "dns",
+                 "ipam",
+                 "staticroute_all",
+                 "webfltroverride",
+                 "phase1_all",
+                 "phase2_all",
+                 "aggregate",
+                 "manualkey_all",
+                 "concentrator",
+                 "vpnsettings",
+                 "cfgvdom",
+                 "glbresourcetbl",
+                 "administrator",
+                 "adminprof",
+                 "adminsettings",
+                 "snmp",
+                 "replacemsg",
+                 "replacemsggrp",
+                 "fortiguard",
+                 "vpncacert",
+                 "modem",
+                 "localhostid",
+                 "alertemailsett",
+                 "csf",
+                 "automation_stitch",
+                 "automation_trigger",
+                 "automation_action",
+                 "fortisandbox",
+                 "logsettings",
+                 "threatweight",
+                 "clionlyid"
+               ],
+               "ptDisplayOpts": [
+                 "dvm_pt_tmplgrp",
+                 "dvm_pt_ipsectmpl",
+                 "dvm_pt_bgptmpl",
+                 "dvm_pt_sdwantmpl",
+                 "dvm_pt_overlaytmpl",
+                 "dvm_pt_systmpl",
+                 "dvm_pt_routetmpl",
+                 "dvm_pt_apptmpl",
+                 "dvm_pt_clitmpl",
+                 "dvm_pt_fbauth",
+                 "dvm_pt_certprof",
+                 "dvm_pt_crprof"
+               ]
+             }
+           }
+         }
 
-      An equivalent ``curl`` command:
+      .. note::
+
+         - ``3`` is the OID of the target ADOM.
+
+         - ``dvmConfigDisplayOpts`` lists the menu items to expose under the
+           Device Manager configuration tree (e.g. ``dashboard``,
+           ``interface``, ``dns``, ``administrator``, ``fortiguard``, etc.).
+           Remove an entry from the array to hide the corresponding menu
+           item; keep (or add back) an entry to expose it.
+
+         - ``ptDisplayOpts`` lists the Provisioning Template types to expose
+           (e.g. ``dvm_pt_tmplgrp``, ``dvm_pt_ipsectmpl``,
+           ``dvm_pt_certprof``, etc.), following the same enable/disable
+           logic.
+
+      An equivalent ``curl`` command, where ``payload.json`` contains the JSON
+      body above:
 
       .. code-block:: shell
 
-         curl -v -s -k -b cookie.jar \
+         curl -s -k -b cookie.jar \
            -H "Content-Type: application/json" \
            -H "Xsrf-Token: ${csrf_token}" \
-           -X POST \
-           https://${fmg}:${port}/cgi-bin/module/flatui_proxy \
+           https://${fmg_ip}/cgi-bin/module/flatui_proxy \
            -d @payload.json | jq
-
-      .. note:: 
-
-         ``payload.json`` file is with the following content:
-
-         .. code-block:: json
-
-            {
-              "url": "/gui/adoms/3/customize",
-              "method": "update",
-              "params": {
-                "dvmCustomize": {
-                  "dvmConfigDisplayOpts": [
-                    "dashboard",
-                    "interface",
-                    "dns",
-                    "ipam",
-                    "staticroute_all",
-                    "webfltroverride",
-                    "phase1_all",
-                    "phase2_all",
-                    "aggregate",
-                    "manualkey_all",
-                    "concentrator",
-                    "vpnsettings",
-                    "cfgvdom",
-                    "glbresourcetbl",
-                    "administrator",
-                    "adminprof",
-                    "adminsettings",
-                    "snmp",
-                    "replacemsg",
-                    "replacemsggrp",
-                    "fortiguard",
-                    "vpncacert",
-                    "modem",
-                    "localhostid",
-                    "alertemailsett",
-                    "csf",
-                    "automation_stitch",
-                    "automation_trigger",
-                    "automation_action",
-                    "fortisandbox",
-                    "logsettings",
-                    "threatweight",
-                    "clionlyid"
-                  ],
-                  "ptDisplayOpts": [
-                    "dvm_pt_tmplgrp",
-                    "dvm_pt_ipsectmpl",
-                    "dvm_pt_bgptmpl",
-                    "dvm_pt_sdwantmpl",
-                    "dvm_pt_overlaytmpl",
-                    "dvm_pt_systmpl",
-                    "dvm_pt_routetmpl",
-                    "dvm_pt_apptmpl",
-                    "dvm_pt_clitmpl",
-                    "dvm_pt_fbauth",
-                    "dvm_pt_certprof",
-                    "dvm_pt_crprof"
-                  ]
-                }
-              }
-            }
-
-         .. note::
-         
-            - ``3`` is the OID of the target ADOM.
-         
-            - ``dvmConfigDisplayOpts`` lists the menu items to expose under the
-              Device Manager configuration tree (e.g. ``dashboard``, 
-              ``interface``, ``dns``, ``administrator``, ``fortiguard``, etc.). 
-              Remove an entry from the array to hide the corresponding menu 
-              item; keep (or add back) an entry to expose it.
-         
-            - ``ptDisplayOpts`` lists the Provisioning Template types to expose
-              (e.g. ``dvm_pt_tmplgrp``, ``dvm_pt_ipsectmpl``, 
-              ``dvm_pt_certprof``, etc.), following the same enable/disable 
-              logic.
 
    .. tab-item:: RESPONSE
 
@@ -1738,7 +1908,7 @@ ADOM with OID ``3``:
 How to operate the Feature Visibility in Provioning Template?
 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-See {ref}`How to operate the Feature Visibility in Device Manager?` for more 
+See {ref}`How to operate the Feature Visibility in Device Manager?` for more
 details.
 
 REST API

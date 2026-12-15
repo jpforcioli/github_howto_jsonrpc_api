@@ -1,4 +1,4 @@
-ADOM management
+ADOM Management
 ===============
 
 ADOM creation
@@ -542,6 +542,87 @@ To move device ``foo_003`` and its VDOM ``root`` in the ADOM ``demo_020``:
        }
      ]
    }
+
+How to get the ADOM OID?
+------------------------
+
+The ADOM OID is the identifier GUI API calls use in their URL (for instance
+``/gui/adoms/<adom_oid>/...``). The following example shows how to get the OID
+of the ``demo`` ADOM:
+
+.. tab-set::
+
+   .. tab-item:: REQUEST
+
+      .. code-block:: json
+
+         {
+           "id": 3,
+           "method": "get",
+           "params": [
+             {
+               "url": "/dvmdb/adom/demo"
+             }
+           ],
+           "session": "{{session}}",
+           "verbose": 1
+         }
+
+   .. tab-item:: RESPONSE
+
+      .. code-block:: json
+         :emphasize-lines: 21
+
+         {
+           "cid": 120,
+           "id": 3,
+           "result": [
+             {
+               "data": {
+                 "create_time": 0,
+                 "desc": "",
+                 "flags": "no_vpn_console",
+                 "lock_override": 0,
+                 "log_db_retention_hours": 1440,
+                 "log_disk_quota": 51200,
+                 "log_disk_quota_alert_thres": 90,
+                 "log_disk_quota_split_ratio": 70,
+                 "log_file_retention_hours": 8760,
+                 "logview_customize": "",
+                 "mode": "gms",
+                 "mr": 6,
+                 "name": "demo",
+                 "obj_customize": "",
+                 "oid": 111,
+                 "os_ver": "7.0",
+                 "primary_dns_ip4": "0.0.0.0",
+                 "primary_dns_ip6_1": 0,
+                 "primary_dns_ip6_2": 0,
+                 "primary_dns_ip6_3": 0,
+                 "primary_dns_ip6_4": 0,
+                 "restricted_prds": "fos",
+                 "secondary_dns_ip4": "0.0.0.0",
+                 "secondary_dns_ip6_1": 0,
+                 "secondary_dns_ip6_2": 0,
+                 "secondary_dns_ip6_3": 0,
+                 "secondary_dns_ip6_4": 0,
+                 "state": 1,
+                 "tab_status": "",
+                 "tz": -1,
+                 "uuid": "6a0cb4b4-ea65-51f1-42f9-c29cdbf01c6a",
+                 "workspace_mode": 0
+               },
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/dvmdb/adom/demo"
+             }
+           ]
+         }
+
+The OID of the ``demo`` ADOM is in the ``oid`` attribute of the returned
+``data`` block (``111`` in this example).
 
 How to get an ADOM checksum?
 ----------------------------
