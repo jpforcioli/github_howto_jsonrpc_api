@@ -7,51 +7,52 @@ ADOM creation
 How to create an ADOM?
 ++++++++++++++++++++++
 
-The following request creates ADOM ``NEW_ADOM_001`` to manage FortiGate with
+The following request creates ADOM ``demo`` to manage FortiGate with
 version 6.2:
 
-**REQUEST:**
+.. tab-set::
 
-.. code-block:: json
+   .. tab-item:: REQUEST
 
-   {
-     "id": 1,
-     "jsonrpc": "1.0",
-     "method": "add",
-     "params": [
-       {
-         "data": {
-           "desc": "This is a new ADOM",
-           "mr": 2,
-           "name": "NEW_ADOM_001",
-           "os_ver": "6.0"
-         },
-         "url": "/dvmdb/adom"
-       }
-     ],
-     "session": "tVdUjweRYU4vl6xLy7OMHcC7YzorWKDIJVIEElX6g0xrUqjJyJUfg2mqTsPfYm/+kTNN1RuGMRS/n/krgOZ7EA==",
-     "verbose": 1
-   }
+      .. code-block:: json
 
-**RESPONSE:**
+         {
+           "id": 1,
+           "method": "add",
+           "params": [
+             {
+               "data": {
+                 "desc": "This is a new ADOM",
+                 "mr": 2,
+                 "name": "demo",
+                 "os_ver": "6.0"
+               },
+               "url": "/dvmdb/adom"
+             }
+           ],
+           "session": "{{session}}",
+           "verbose": 1
+         }
 
-.. code-block:: json
+   .. tab-item:: RESPONSE
 
-   {
-     "id": 1,
-     "result": [
-       {
-         "data": {
-           "name": "NEW_ADOM_001"
-         },
-         "status": {
-           "code": 0,
-           "message": "OK"
-         },
-         "url": "/dvmdb/adom"
-       }
-     ]
-   }
+      .. code-block:: json
+
+         {
+           "id": 1,
+           "result": [
+             {
+               "data": {
+                 "name": "demo"
+               },
+               "status": {
+                 "code": 0,
+                 "message": "OK"
+               },
+               "url": "/dvmdb/adom"
+             }
+           ]
+         }
 
 How to create an ADOM with options not available in symbolic format?
 ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
